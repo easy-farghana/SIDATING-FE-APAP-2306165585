@@ -13,7 +13,7 @@ Setelah menjalankan perintah cherry-pick, file `index.vue` pada branch feat/tuto
 
 #### Apakah kita bisa melakukan cherry-pick tanpa harus melakukan commit?
 Tidak. Kita membutuhkan commit-id untuk menjalankan cherry-pick. Apabila kita menjalankan perintah cherrypick tanpa commit-id, maka git akan mengembalikan pesan error (lihat gambar). Maka dari itu, sebuah commit diperlukan untuk melakukan cherry-pick
-![alt text](image-1.png)
+![ilustrasi](image-1.png)
 
 ### Pertanyaan 2
 #### Apa yang menjadi penyebab konflik tersebut?
@@ -33,7 +33,7 @@ Git merge akan mencoba menggabungkan dua branch sehingga kedua branch tersebut m
 Di sisi lain, git rebase bekerja dengan cara meletakkan commit dari suatu branch di atas commit branch lain. Dengan demikian, hasil riwayat commit akan tampak linear tanpa percabangan, karena commit-commit lama "dipindahkan" dan disusun ulang di atas branch tujuan rebase.
 
 Perhatikan ilustrasi berikut ini. Ilustrasi berikut didapatkan dengan menjalankan perintah `git log --oneline --graph --decorate --all` (saya menyimpan perintah dengan alias sehingga pada screenshot perintah tersebut dijalankan dengan git lg)
-![alt text](image-2.png)
+![Ilustrasi](image-2.png)
 Keterangan:
    Box merah: Ilustrasi rebase
    Box biru: Ilustrasi merge
@@ -69,3 +69,54 @@ Perintah ini menghapus commit dari riwayat dan juga dari staging area, tetapi pe
 
 #### Apa bedanya dengan git reset?
 `git reset` menghapus commit dengan cara mengubah posisi HEAD dan index secara langsung. Dengan demikian, `git reset` memodifikasi riwayat commit secara langsung. Di sisi lain, `git revert` membatalkan commit dengan membuat commit baru sehingga riwayat commit tetap terjaga.
+
+
+### Pertanyaan 8
+#### Grafik Git Flow dan branching pada tutorial
+![Git flow tutorial](git-flow.jpg)
+
+Pada gambar tersebut terdapat branch main (dalam kasus tutorial ini lebih tepatnya branch feat/tutorial-6, tapi anggap saja main agar mirip skenario dunia nyata), development sebagai branch tempat pengintegrasian fitur, dan dua branch feature berupa feature-a dan feature-b. Pada gambar terlihat bahwa feature-a melakukan merging ke development. Meskipun dalam flow feature-b terlihat seperti branching, tetapi sebenarnya feature-b melakukan pull rebase dan terjadi konflik. Dalam kasus ini, rebase dapat membuat commit terlihat linear, tetapi karena konflik maka konflik perlu diresolve dan baru merge dapat dilakukan.     
+
+### Pertanyaan 9
+#### Skenario kerja repo frontend Git Flow dan branching pada untuk tugas akhir (5 orang A-E)
+
+Terdapat 5 modul pada tugas akhir APAP. Oleh karena itu, masing-masing orang akan memiliki branch untuk mendevelop aplikasi sesuai branch feature masing-masing. Kita dapat membuat branching sebagai berikut
+
+* main => branch utama yang berisi versi program paling stabil dan siap untuk dideploy ke produksi 
+* release => branch transisi antara development dan main, digunakan untuk melakukan uji coba deploy dan memastikan tidak ada bug sebelum rilis resmi
+* development => branch tempat pengintegrasian seluruh fitur dari setiap anggota sebelum diuji di branch release.
+* feat/vehicle-rental => branch program untuk pengembangan modul vehicle rental (anggap anggota A)
+* feat/tour-package => branch program untuk pengembangan modul tour package (anggap anggota B)
+* feat/flight=> branch program untuk pengembangan modul flight (anggap anggota C)
+* feat/accommodation=> branch program untuk pengembangan modul accommodation (anggap anggota D)
+* feat/insurance => branch program untuk pengembangan modul insurance (anggap anggota E)
+
+Berikut ini adalah flow kerja utama yang akan paling sering dilakukan:
+* Pull 
+Sebelum memulai pekerjaan harian, setiap anggota perlu memastikan bahwa kode di branch lokal sudah mengikuti perubahan terbaru dari branch pusat (development atau branch fitur masing-masing). Sebaiknya Langkah ini dilakukan dengan rebase (`git pull --rebase <branch>`) agar commit lokal diletakkan di atas commit terbaru dari remote. Dengan menggunakan rebase, riwayat commit tetap rapi dan linear, serta meminimalkan konflik merge yang tidak perlu. Penanganan konflik akibat pull kemudian dapat diselesaikan dengan
+```bash
+git add .
+git rebase --continue
+```
+
+* Commit dan Push
+Setelah melakukan perubahan pada modul masing-masing, anggota melakukan commit dan push ke branch fitur mereka.
+Konvensi commit message menggunakan format <type>(<scope>): <message> agar konsisten dan mudah dibaca oleh anggota lain.
+dll
+
+* Merge
+Setelah satu fitur selesai dikembangkan dan diuji secara lokal, setiap anggota dapat membuat Merge Request (MR) dari branch fitur mereka ke branch development.
+
+Maka dari itu, kita dapat membayangkan skenario kerja sebagai berikut 
+* Branch dari main ke development
+* Setiap anggota (A–E) kemudian membuat branch baru dari development sesuai dengan modul masing-masing
+* Masing-masing anggota mengembangkan modul mereka di branch tersebut dan melakukan commit secara berkala untuk menjaga riwayat perubahan yang jelas.
+* Misalnya, orang A menyelesaikan fitur terlebih dahulu. Ia melakukan git pull --rebase origin development untuk memastikan branch-nya mengikuti perkembangan terbaru, lalu melakukan push ke remote dan membuat Merge Request (MR) ke branch development
+* Setelah dilakukan code review dan disetujui oleh tim, MR tersebut di-merge ke development.
+* Anggota lain (B–E) juga akan melakukan langkah serupa hingga seluruh modul terintegrasi. Jika ada konflik, mereka menyelesaikannya pada branch masing-masing sebelum melakukan push ulang.
+* Setelah semua fitur digabungkan dengan stabil di development, branch tersebut akan di-merge ke release untuk tahap uji coba dan pengujian akhir sebelum rilis.
+* Jika tidak ditemukan bug, maka release akhirnya di-merge ke main sebagai versi final yang siap untuk dideploy ke produksi.
+
+Ilustrasi
+
+![Git Flow kelompok](git-flow-kelompok.png)
