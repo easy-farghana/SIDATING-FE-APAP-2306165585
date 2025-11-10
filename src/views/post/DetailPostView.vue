@@ -10,6 +10,8 @@ import VButton from '@/components/common/VButton.vue'
 import VDeletePostButton from '@/components/post/VDeletePostButton.vue'
 import VLikeButton from '@/components/post/VLikeButton.vue'
 import type { Post } from '@/interfaces/post.interface'
+import { getCurrentUser } from '@/lib/auth'
+import { isAdmin } from '@/lib/rbac'
 
 const route = useRoute()
 const router = useRouter()
@@ -28,11 +30,21 @@ async function fetchPostDetails() {
   post.value = fetchedPost
 
  
-  if (fetchedPost) {
+  if (isAdmin() && fetchedPost) {
     userProfileStore.fetchProfiles()
   }
 }
 
+function isOwnerOrAdmin(userId: string): boolean {
+  if (userId === undefined) {
+    return false;
+  }
+  if (getCurrentUser()!.id === userId) {
+    return true;
+  }
+
+  return isAdmin();
+}
 
 onMounted(async () => {
   try {
@@ -42,13 +54,6 @@ onMounted(async () => {
   } finally {
     isLoading.value = false
   }
-})
-
-// 5. Sederhanakan computed properties
-const displayName = computed(() => {
-  if (!post.value) return ''
-  // Gunakan getter dari store untuk performa lebih baik
-  return profilesById.value.get(post.value.userProfileId) ?? post.value.userProfileId
 })
 
 const likeCount = computed(() => post.value?.likes.length ?? 0)
@@ -72,7 +77,7 @@ const createdAt = computed(() => {
       <div class="flex flex-col rounded-2xl border border-gray-200 bg-white shadow overflow-hidden">
         <img :src="post.imageUrl" alt="post image" class="w-full aspect-[4/3] object-cover" />
         <div class="p-6">
-          <h2 class="text-2xl font-bold text-gray-900 mb-2">{{ displayName }}</h2>
+          <h2 class="text-2xl font-bold text-gray-900 mb-2">{{ post!.userProfileName }}</h2>
           <p class="text-base text-gray-800 mb-4">{{ post.caption }}</p>
           <div class="flex items-center gap-4 text-sm text-gray-600">
             <span>Likes: <strong>{{ likeCount }}</strong></span>
@@ -80,8 +85,12 @@ const createdAt = computed(() => {
           </div>
           <div class="mt-6 space-y-3">
             <div class="flex gap-2">
-              <VButton @click="router.push({ name: 'edit-post', params: { id: post.id } })" class="bg-amber-500 hover:bg-amber-600 text-white w-auto px-3 py-1 rounded-xl">Edit</VButton>
-              <VDeletePostButton :post-id="post.id" @deleted="() => router.push({ name: 'post' })" />
+              <VButton
+              v-if="isOwnerOrAdmin(post.userProfileId)" 
+              @click="router.push({ name: 'edit-post', params: { id: post.id } })" class="bg-amber-500 hover:bg-amber-600 text-white w-auto px-3 py-1 rounded-xl">Edit</VButton>
+              <VDeletePostButton 
+              v-if="isOwnerOrAdmin(post.userProfileId)"
+              :post-id="post.id" @deleted="() => router.push({ name: 'post' })" />
             </div>
             <div>
                 <VLikeButton 

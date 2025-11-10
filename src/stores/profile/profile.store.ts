@@ -3,8 +3,21 @@ import { defineStore } from 'pinia'
 import axios from "axios";
 import { toast } from 'vue-sonner';
 import type { CommonResponseInterface } from '@/interfaces/common.response.interface';
+import { handleAuthError, getAuthToken } from '@/lib/auth';
+import { useRouter } from 'vue-router';
 
 const baseUserProfileUrl = import.meta.env.VITE_API_URL + '/profile';
+
+function DEFAULT_CONFIG() {
+    const token = getAuthToken();
+    const HEADERS = {
+        Authorization: `Bearer ${token}`,
+    };
+    const DEFAULT_CONFIG = {
+        headers: HEADERS,
+    }
+    return DEFAULT_CONFIG;
+}
 
 export const useUserProfileStore = defineStore('userProfile', {
     state: () => ({
@@ -26,15 +39,18 @@ export const useUserProfileStore = defineStore('userProfile', {
         async fetchProfiles() {
             this.loading = true;
             this.error = null;
-
+            const router = useRouter();
             try {
-                const response = await axios.get<CommonResponseInterface<UserProfile[]>>(baseUserProfileUrl);
+                const response = await axios.get<CommonResponseInterface<UserProfile[]>>(baseUserProfileUrl, DEFAULT_CONFIG());
                 this.profiles = response.data.data;
                 if (this.profiles.length === 0) {
                     toast.warning('Data profil kosong')
                 }
                 return response.data.data;
             } catch (error) {
+                if (axios.isAxiosError(error) && error.response) {
+                    await handleAuthError(error.response.status, router);
+                }
                 this.error = error instanceof Error ? error.message : 'Unknown error';
                 toast.error(`Error saat memuat profil: ${this.error}`);
             } finally {
@@ -46,7 +62,7 @@ export const useUserProfileStore = defineStore('userProfile', {
             this.loading = true;
             this.error = null;
             try {
-                const response = await axios.get<CommonResponseInterface<UserProfile>>(`${baseUserProfileUrl}/${profileId}`);
+                const response = await axios.get<CommonResponseInterface<UserProfile>>(`${baseUserProfileUrl}/${profileId}`, DEFAULT_CONFIG());
                 return response.data.data;
             } catch (error) {
                 this.error = error instanceof Error ? error.message : 'Unknown error';
@@ -71,8 +87,10 @@ export const useUserProfileStore = defineStore('userProfile', {
                 else if (response.status === 400) {
                     toast.warning('Gagal membuat profil: Data tidak valid atau ada kesalahan pada permintaan.')
                 }
-            }
-            catch (error) {
+            } catch (error) {
+                if (axios.isAxiosError(error) && error.response) {
+                    console.log('Error response data:', error.response.data);
+                }
                 this.error = error instanceof Error ? error.message : 'Unknown error';
                 toast.error(`Error saat membuat profil: ${this.error}`);
             } finally {
@@ -85,7 +103,7 @@ export const useUserProfileStore = defineStore('userProfile', {
             this.error = null;
 
             try {
-                const response = await axios.put<CommonResponseInterface<UserProfile>>(`${baseUserProfileUrl}/update`, profileData);
+                const response = await axios.put<CommonResponseInterface<UserProfile>>(`${baseUserProfileUrl}/update`, profileData, DEFAULT_CONFIG());
 
                 if (response.status === 200) {
                     toast.success('Profil berhasil diperbarui')
@@ -109,7 +127,7 @@ export const useUserProfileStore = defineStore('userProfile', {
             this.loading = true;
             this.error = null;
             try {
-                const response = await axios.delete<CommonResponseInterface<UserProfile>>(`${baseUserProfileUrl}/delete/${profileId}`);
+                const response = await axios.delete<CommonResponseInterface<UserProfile>>(`${baseUserProfileUrl}/delete/${profileId}`, DEFAULT_CONFIG());
                 if (response.status === 200) {
                     await this.fetchProfiles();
                     toast.success('Profil berhasil dihapus: Data profil telah berhasil dihapus.');

@@ -4,16 +4,21 @@ import { useRouter } from 'vue-router'
 import VPostForm from '@/components/post/VPostForm.vue'
 import type { PostRequest } from '@/interfaces/post.interface'
 import { usePostStore } from '@/stores/post/post.store'
+import { isAdmin } from '@/lib/rbac'
 
 const router = useRouter();
 
 const postStore = usePostStore();
 
 const postModel = reactive<PostRequest>({
-  userProfileId: "",
+  
   imageUrl: "",
   caption: "",
 });
+
+if (isAdmin()) {
+  postModel.userProfileId = "";
+}
 
 const addPost = async (bodyRequest: PostRequest) => {
   const createPostResponse = await postStore.createPost(bodyRequest);

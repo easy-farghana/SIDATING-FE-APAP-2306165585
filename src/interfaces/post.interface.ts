@@ -1,6 +1,7 @@
 export interface Post {
   id: string;
   userProfileId: string;
+  userProfileName?: string;
   imageUrl: string;
   caption: string;
   createdAt: Date;
@@ -8,7 +9,7 @@ export interface Post {
 }
 
 export interface PostRequest {
-  userProfileId: string;
+  userProfileId?: string;
   imageUrl: string;
   caption: string;
 }
