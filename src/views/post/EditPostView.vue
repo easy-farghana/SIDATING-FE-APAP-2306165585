@@ -5,6 +5,7 @@ import VPostForm from '@/components/post/VPostForm.vue'
 import type { PostRequest, UpdatePostRequest } from '@/interfaces/post.interface'
 import { toast } from 'vue-sonner'
 import { usePostStore } from '@/stores/post/post.store'
+import { getCurrentUser } from '@/lib/auth'
 
 const route = useRoute()
 const router = useRouter()
@@ -37,7 +38,7 @@ onMounted(async () => {
 const handleUpdate = async (formData: PostRequest) => {
   const payload: UpdatePostRequest = {
     id: id,
-    userProfileId: formData.userProfileId,
+    userProfileId: formData.userProfileId ?? getCurrentUser()!.id,
     caption: formData.caption,
     imageUrl: formData.imageUrl,
   }

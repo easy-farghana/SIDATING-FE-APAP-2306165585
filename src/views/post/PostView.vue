@@ -9,6 +9,8 @@ import { useRouter } from 'vue-router'
 import { usePostStore } from '@/stores/post/post.store'
 import { useUserProfileStore } from '@/stores/profile/profile.store'
 import { storeToRefs } from 'pinia'
+import { isAdmin } from '@/lib/rbac'
+import { getCurrentUser } from '@/lib/auth'
 
 const router = useRouter()
 const postStore = usePostStore();
@@ -21,10 +23,22 @@ const selectedUserId = ref<string | null>(null)
 const selectedDate = ref<string | null>(null)
 
 onMounted(() => {
-  userProfileStore.fetchProfiles()
+  if (isAdmin()) {
+    userProfileStore.fetchProfiles()
+  }
   postStore.fetchPosts()
 });
 
+function isOwnerOrAdmin(userId: string): boolean {
+  if (userId === undefined) {
+    return false;
+  }
+  if (getCurrentUser()!.id === userId) {
+    return true;
+  }
+
+  return isAdmin();
+}
 function applyFilters() {
   postStore.fetchPosts({
     userId: selectedUserId.value,
@@ -55,6 +69,7 @@ function getDisplayName(userId: string): string {
 
     <div class="mb-4 flex flex-col sm:flex-row items-stretch sm:items-center gap-4">
       <VPostFilterDropdown
+        v-if="isAdmin()"
         id="filter-user"
         label="Filter by user"
         :options="userOptions"
@@ -90,19 +105,21 @@ function getDisplayName(userId: string): string {
       <VPostCard
         v-for="p in posts"
         :key="p.id"
-        :username="getDisplayName(p.userProfileId)"
+        :username="p.userProfileName!"
         :caption="p.caption"
         :image-url="p.imageUrl"
       >
         <template #actions>
           <div class="space-y-2">
             <div class="flex gap-2">
-              <VButton @click="router.push({ name: 'detail-post', params: { id: p.id } })" class="bg-blue-600 hover:bg-blue-700 text-white w-auto px-3 py-1 rounded-xl">View</VButton>
-              <VButton @click="router.push({ name: 'edit-post', params: { id: p.id } })" class="bg-amber-500 hover:bg-amber-600 text-white w-auto px-3 py-1 rounded-xl">Edit</VButton>
-              <VDeletePostButton :post-id="p.id" />
-            </div>
-            <div>
-              <VLikeButton :post-id="p.id" :likes="p.likes" />
+              <VButton 
+              @click="router.push({ name: 'detail-post', params: { id: p.id } })" class="bg-blue-600 hover:bg-blue-700 text-white w-auto px-3 py-1 rounded-xl">View</VButton>
+              <VButton 
+              v-if="isOwnerOrAdmin(p.userProfileId)"
+              @click="router.push({ name: 'edit-post', params: { id: p.id } })" class="bg-amber-500 hover:bg-amber-600 text-white w-auto px-3 py-1 rounded-xl">Edit</VButton>
+              <VDeletePostButton 
+              v-if="isOwnerOrAdmin(p.userProfileId)"
+              :post-id="p.id" />
             </div>
           </div>
         </template>

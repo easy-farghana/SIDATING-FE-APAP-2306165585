@@ -8,6 +8,8 @@ import { useRouter } from 'vue-router';
 import type { PostRequest } from '@/interfaces/post.interface';
 import { useUserProfileStore } from '@/stores/profile/profile.store';
 import { storeToRefs } from 'pinia';
+import { isAdmin } from '@/lib/rbac';
+import { is } from 'date-fns/locale';
 
 const router = useRouter();
 
@@ -16,7 +18,7 @@ const { profiles, loading: profilesLoading } = storeToRefs(userProfileStore);
 
 
 onMounted(() => {
-  if (profiles.value.length === 0) {
+  if (isAdmin() && profiles.value.length === 0) {
     userProfileStore.fetchProfiles();
   }
 });
@@ -47,7 +49,8 @@ const handleSubmit = async () => await props.action(model.value);
 <template>
   <form @submit.prevent="handleSubmit" class="flex flex-col gap-6 py-4">
     <VDropdown
-      v-model="model.userProfileId"
+      v-if="isAdmin()"
+      v-model="model.userProfileId!"
       :options="userOptions"
       :disabled="profilesLoading"
       id="user"

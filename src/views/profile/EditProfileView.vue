@@ -23,6 +23,9 @@ const profileModel = reactive<UserProfileRequest>({
   location: '',
   hobbies: [],
   interests: [],
+  username: '',
+  password: '',
+  roleName: '',
 })
 
 onMounted(async () => {
@@ -43,8 +46,8 @@ onMounted(async () => {
     : ''
   profileModel.gender = existing.gender || ''
   profileModel.location = existing.location || ''
-  profileModel.hobbies = existing.hobbies ? [...existing.hobbies] : []
-  profileModel.interests = existing.interests ? [...existing.interests] : []
+  profileModel.hobbies = existing.hobbies ? existing.hobbies.toString().split(',').map(item => item.trim()) : []
+  profileModel.interests = existing.interests ? existing.interests.toString().split(',').map(item => item.trim()) : []
 })
 
 const updateProfile = async (bodyRequest: UserProfileRequest) => {
