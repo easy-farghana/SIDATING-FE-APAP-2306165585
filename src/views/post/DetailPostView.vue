@@ -12,6 +12,7 @@ import VLikeButton from '@/components/post/VLikeButton.vue'
 import type { Post } from '@/interfaces/post.interface'
 import { getCurrentUser } from '@/lib/auth'
 import { isAdmin } from '@/lib/rbac'
+import VReplySection from '@/components/reply/VReplySection.vue'
 
 const route = useRoute()
 const router = useRouter()
@@ -98,6 +99,10 @@ const createdAt = computed(() => {
                   :likes="post.likes" 
                   @like-updated="fetchPostDetails" 
                 />
+            </div>
+
+            <div class="mt-8 pt-8 border-t border-gray-200">
+              <VReplySection :postId="post.id" />
             </div>
           </div>
         </div>
