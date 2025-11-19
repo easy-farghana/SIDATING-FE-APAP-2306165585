@@ -101,7 +101,7 @@ export const usePostStore = defineStore('post', {
                 }
             },
 
-        async updatePost(postData: UpdatePostRequest) {
+        async   updatePost(postData: UpdatePostRequest) {
             this.loading = true;
             this.error = null;
 

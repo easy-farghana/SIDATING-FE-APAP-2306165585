@@ -16,7 +16,7 @@ export interface PostRequest {
 
 export interface UpdatePostRequest {
   id: string;
-  userProfileId: string;
+  userProfileId?: string;
   imageUrl?: string;
   caption?: string;
 }
