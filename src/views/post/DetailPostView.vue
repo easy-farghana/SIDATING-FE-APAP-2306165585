@@ -87,10 +87,10 @@ const createdAt = computed(() => {
           <div class="mt-6 space-y-3">
             <div class="flex gap-2">
               <VButton
-              v-if="isOwnerOrAdmin(post.userProfileId)" 
+              v-if="post.userProfileId && isOwnerOrAdmin(post.userProfileId)" 
               @click="router.push({ name: 'edit-post', params: { id: post.id } })" class="bg-amber-500 hover:bg-amber-600 text-white w-auto px-3 py-1 rounded-xl">Edit</VButton>
               <VDeletePostButton 
-              v-if="isOwnerOrAdmin(post.userProfileId)"
+              v-if="post.userProfileId && isOwnerOrAdmin(post.userProfileId)"
               :post-id="post.id" @deleted="() => router.push({ name: 'post' })" />
             </div>
             <div>

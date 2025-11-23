@@ -115,10 +115,10 @@ function getDisplayName(userId: string): string {
               <VButton 
               @click="router.push({ name: 'detail-post', params: { id: p.id } })" class="bg-blue-600 hover:bg-blue-700 text-white w-auto px-3 py-1 rounded-xl">View</VButton>
               <VButton 
-              v-if="isOwnerOrAdmin(p.userProfileId)"
+              v-if="p.userProfileId && isOwnerOrAdmin(p.userProfileId)"
               @click="router.push({ name: 'edit-post', params: { id: p.id } })" class="bg-amber-500 hover:bg-amber-600 text-white w-auto px-3 py-1 rounded-xl">Edit</VButton>
               <VDeletePostButton 
-              v-if="isOwnerOrAdmin(p.userProfileId)"
+              v-if="p.userProfileId &&isOwnerOrAdmin(p.userProfileId)"
               :post-id="p.id" />
             </div>
           </div>
