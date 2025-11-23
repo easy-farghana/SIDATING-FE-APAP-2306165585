@@ -1,6 +1,8 @@
 # Stage 1: build
 FROM node:20 AS build-stage
 
+RUN printf "nameserver 8.8.8.8\nnameserver 1.1.1.1" > /etc/resolv.conf
+
 WORKDIR /app
 
 COPY package*.json ./
