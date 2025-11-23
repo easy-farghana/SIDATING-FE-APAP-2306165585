@@ -1,6 +1,6 @@
 export interface Post {
   id: string;
-  userProfileId: string;
+  userProfileId?: string;
   userProfileName?: string;
   imageUrl: string;
   caption: string;
